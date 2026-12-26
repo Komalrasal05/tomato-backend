@@ -1,0 +1,1086 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Tomato dispatch API",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/orders": {
+   "post": {
+    "summary": "Create order (customer or admin)",
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateOrder"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/orders/{id}": {
+   "get": {
+    "summary": "Get order (owner, assigned rider, admin)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/api/orders/{id}/status": {
+   "post": {
+    "summary": "Change status. Restaurant/admin: ACCEPTED, READY. Assigned rider: PICKED_UP, DELIVERED. Cancel: customer while PLACED, restaurant before PICKED_UP, admin before DELIVERED.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Order"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Status"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/orders/{id}/track": {
+   "get": {
+    "summary": "SSE. Events: snapshot, status, assignment, location, end.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "text/event-stream": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/api/riders/{id}/location": {
+   "post": {
+    "summary": "Location ping (that rider)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LocationResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Location"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/riders/{id}/offers": {
+   "get": {
+    "summary": "Actionable offers (that rider or admin)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Offers"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/api/riders/{id}/offers/{offerId}/accept": {
+   "post": {
+    "summary": "Accept offer (that rider)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "offerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Accepted"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ]
+   }
+  },
+  "/api/payments/webhook": {
+   "post": {
+    "summary": "Signed payment event: t=<unix>,v1=<hex HMAC-SHA256(secret, t.rawBody)>",
+    "parameters": [
+     {
+      "name": "X-Signature",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "422": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PaymentEvent"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/support/ask": {
+   "post": {
+    "summary": "Order support",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Answer"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Ask"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/eval/actors": {
+   "post": {
+    "summary": "Create actors (needs ENABLE_EVAL_ACTORS=true)",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvalResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvalRequest"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/docs": {
+   "get": {
+    "summary": "API documentation",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "request_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "message",
+       "request_id"
+      ]
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "Point": {
+    "type": "object",
+    "properties": {
+     "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "lng": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     }
+    },
+    "required": [
+     "lat",
+     "lng"
+    ]
+   },
+   "Order": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PLACED",
+       "ACCEPTED",
+       "READY",
+       "PICKED_UP",
+       "DELIVERED",
+       "CANCELLED"
+      ]
+     },
+     "total": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Integer minor units (paise). 499 = INR 4.99."
+     },
+     "paid": {
+      "type": "boolean"
+     },
+     "customer_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "restaurant_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "rider_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "total"
+    ]
+   },
+   "CreateOrder": {
+    "type": "object",
+    "properties": {
+     "restaurant_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "customer_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Required for admin only"
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "total": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Integer minor units (paise). 499 = INR 4.99."
+     },
+     "items": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "unit_price": {
+         "type": "integer",
+         "minimum": 1,
+         "description": "Integer minor units (paise). 499 = INR 4.99."
+        }
+       },
+       "required": [
+        "name",
+        "quantity",
+        "unit_price"
+       ]
+      }
+     }
+    },
+    "required": [
+     "restaurant_id",
+     "delivery"
+    ]
+   },
+   "Status": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "ACCEPTED",
+       "READY",
+       "PICKED_UP",
+       "DELIVERED",
+       "CANCELLED"
+      ]
+     }
+    },
+    "required": [
+     "status"
+    ]
+   },
+   "Location": {
+    "type": "object",
+    "properties": {
+     "lat": {
+      "type": "number",
+      "minimum": -85.05,
+      "maximum": 85.05
+     },
+     "lng": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "device_ts": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "lat",
+     "lng"
+    ]
+   },
+   "LocationResult": {
+    "type": "object",
+    "properties": {
+     "accepted": {
+      "type": "boolean"
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "accepted"
+    ]
+   },
+   "Offers": {
+    "type": "object",
+    "properties": {
+     "offers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "offer_id": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "order_id": {
+         "type": "string",
+         "format": "uuid"
+        }
+       },
+       "required": [
+        "offer_id",
+        "order_id"
+       ]
+      }
+     }
+    },
+    "required": [
+     "offers"
+    ]
+   },
+   "Accepted": {
+    "type": "object",
+    "properties": {
+     "offer_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "order_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "offer_id",
+     "order_id",
+     "status"
+    ]
+   },
+   "EvalRequest": {
+    "type": "object",
+    "properties": {
+     "riders": {
+      "type": "integer",
+      "maximum": 500
+     },
+     "restaurants": {
+      "type": "integer",
+      "maximum": 100
+     },
+     "customers": {
+      "type": "integer",
+      "maximum": 1000
+     },
+     "near": {
+      "$ref": "#/components/schemas/Point"
+     },
+     "rider_capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+     }
+    },
+    "required": [
+     "riders",
+     "restaurants",
+     "customers",
+     "near",
+     "rider_capacity"
+    ]
+   },
+   "EvalResponse": {
+    "type": "object",
+    "properties": {
+     "riders": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "token": {
+         "type": "string"
+        },
+        "capacity": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id",
+        "token",
+        "capacity"
+       ]
+      }
+     },
+     "restaurants": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "token": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "token"
+       ]
+      }
+     },
+     "customers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "token": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "token"
+       ]
+      }
+     }
+    },
+    "required": [
+     "riders",
+     "restaurants",
+     "customers"
+    ]
+   },
+   "PaymentEvent": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "data": {
+      "type": "object",
+      "properties": {
+       "order_id": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Integer minor units (paise). 499 = INR 4.99."
+       }
+      },
+      "required": [
+       "order_id",
+       "amount"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "data"
+    ]
+   },
+   "PaymentResult": {
+    "type": "object",
+    "properties": {
+     "received": {
+      "type": "boolean"
+     },
+     "duplicate": {
+      "type": "boolean"
+     },
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "paid",
+       "ignored_already_paid",
+       "ignored_cancelled_refund_required",
+       "ignored_unsupported_type"
+      ]
+     }
+    },
+    "required": [
+     "received",
+     "duplicate",
+     "outcome"
+    ]
+   },
+   "Ask": {
+    "type": "object",
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "question": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "required": [
+     "order_id",
+     "question"
+    ]
+   },
+   "Answer": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "fallback",
+       "llm_tool_selection"
+      ]
+     },
+     "evidence": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "answer",
+     "mode",
+     "evidence"
+    ]
+   }
+  },
+  "responses": {
+   "Error": {
+    "description": "400 validation, 401 auth, 403 ownership, 404 missing, 409 conflict, 413 too large, 422 amount mismatch, 429 rate limited (Retry-After), 500/503 server",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   }
+  }
+ }
+}
